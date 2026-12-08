@@ -1,4 +1,50 @@
+# Python bytecode, caches and virtual environments
 __pycache__/
 *.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
+venv/
+
+# Compiled artifacts and package builds
 build/
+dist/
+*.egg-info/
+*.whl
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.pyd
+*.exe
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+
+# Local environment settings (keep shareable templates)
+.env
+.env.*
+*.env
+*.env.local
+.envrc
+.direnv/
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+!*.example.env
+!*.sample.env
+!*.template.env
+!.envrc.example
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
