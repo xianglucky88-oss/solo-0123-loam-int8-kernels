@@ -150,6 +150,11 @@
       "id": "conformance",
       "path": "loam_int8_kernels/conformance.py",
       "responsibility": "将两种整数内核的累加矩阵逐位置复核"
+    },
+    {
+      "id": "release_gate",
+      "path": "loam_int8_kernels/release_gate.py",
+      "responsibility": "逐工况回放 INT8 控制路径与临界浮点复判，定位发布阻挡轨迹"
     }
   ],
   "workflows": [
@@ -216,6 +221,27 @@
       "success": "校验非零零点与小尾块的整数结果，并示范溢出拒绝",
       "failure": "超出 INT32 的中心化结果引发 OverflowError",
       "verification": "校验非零零点与小尾块的整数结果，并示范溢出拒绝"
+    },
+    {
+      "id": "release",
+      "name": "边缘泵停机模型发布回放",
+      "entry": "python3 -m examples.demo release",
+      "module_ids": [
+        "release_gate",
+        "execution",
+        "quant_layer",
+        "matmul_int",
+        "saturation",
+        "calibrate"
+      ],
+      "steps": [
+        "复用浮点与量化图运行逐工况轨迹",
+        "检查逐层范围并计算阈值保护带下的停机分歧",
+        "按必需工况汇总样本、误差与决策门槛"
+      ],
+      "success": "给出每种工况的量化与复判覆盖、漏停和误停轨迹以及发布判定",
+      "failure": "工况缺样本、激活越界或保护带外控制分歧时阻挡发布",
+      "verification": "覆盖稳态通过、启动段越界、缺工况以及有明确漏停轨迹的案例"
     }
   ],
   "complexity": {
@@ -227,7 +253,8 @@
       "从激活范围推导可表达实数零的仿射参数",
       "从各输出列的最大绝对值确定对称权重比例",
       "绑定每个量化矩阵的整数值与逐列或全图参数",
-      "将浮点矩阵转换为共享或逐列仿射 INT8"
+      "将浮点矩阵转换为共享或逐列仿射 INT8",
+      "逐工况回放 INT8 控制路径与临界浮点复判，定位发布阻挡轨迹"
     ]
   }
 }

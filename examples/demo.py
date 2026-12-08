@@ -1,6 +1,8 @@
 import json
 import sys
 from loam_int8_kernels import Matrix, Layer, QParams, audit, calibrate, conformance, matmul_int, quantize, run_int8
+from dataclasses import asdict
+from loam_int8_kernels import ReleasePolicy, ReplaySample, replay_release
 
 
 def inputs():
@@ -29,7 +31,24 @@ def check_limits():
     return report
 
 
+def release_demo():
+    layers = (Layer('features', Matrix(((1.0, 0.0), (0.0, 0.5))), (0.0, 0.0), 'relu'),
+              Layer('trip_score', Matrix(((1.0,), (0.2,))), (0.0,)))
+    calibration = Matrix(((0.0, 0.0), (0.4, 0.4), (1.0, 1.0), (0.6, 0.2)))
+    quantized = calibrate(layers, calibration)
+    probes = (ReplaySample('pump-normal-01', 'steady', (0.25, 0.3)),
+              ReplaySample('pump-normal-02', 'steady', (0.7, 0.2)),
+              ReplaySample('pump-normal-03', 'steady', (0.5, 0.0)),
+              ReplaySample('pump-start-01', 'startup', (1.7, 1.5)),
+              ReplaySample('pump-start-02', 'startup', (1.2, 0.25)))
+    gate = ReleasePolicy(trip_at=0.5, float_guard=0.02, max_score_error=0.03,
+                         max_clipped_share=0.1, minimum_cases=2)
+    return asdict(replay_release(layers, quantized, probes, {'steady': gate, 'startup': gate}, tile=2))
+
+
 def run(case):
+    if case == 'release':
+        return release_demo()
     if case == 'conformance':
         return check_limits()
     layers, calibration, probes = inputs()

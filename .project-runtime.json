@@ -18,6 +18,10 @@
     {
       "workflow_id": "conformance",
       "command": "python3 -m examples.demo conformance"
+    },
+    {
+      "workflow_id": "release",
+      "command": "python3 -m examples.demo release"
     }
   ]
 }
