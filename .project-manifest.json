@@ -155,6 +155,16 @@
       "id": "release_gate",
       "path": "loam_int8_kernels/release_gate.py",
       "responsibility": "逐工况回放 INT8 控制路径与临界浮点复判，定位发布阻挡轨迹"
+    },
+    {
+      "id": "cbackend",
+      "path": "loam_int8_kernels/cbackend.py",
+      "responsibility": "通过 ctypes 加载可选 Linux C 后端，提供 backend 选择、CSession 复用、整数累加与融合层绑定，库缺失时回退纯 Python"
+    },
+    {
+      "id": "c_backend_kernel",
+      "path": "loam_int8_kernels/c_backend/loam_c.c",
+      "responsibility": "单线程 C11 INT8 稠密层内核：列打包点积、双零点中心化、INT32 溢出拒绝、逐列重标定、偏置与 ReLU 的稳定 ABI"
     }
   ],
   "workflows": [
@@ -242,6 +252,29 @@
       "success": "给出每种工况的量化与复判覆盖、漏停和误停轨迹以及发布判定",
       "failure": "工况缺样本、激活越界或保护带外控制分歧时阻挡发布",
       "verification": "覆盖稳态通过、启动段越界、缺工况以及有明确漏停轨迹的案例"
+    },
+    {
+      "id": "c_backend_report",
+      "name": "C 后端逐层核对与回放基准",
+      "entry": "python3 -m examples.c_backend_bench report",
+      "module_ids": [
+        "cbackend",
+        "c_backend_kernel",
+        "execution",
+        "quant_layer",
+        "matmul_int",
+        "calibrate"
+      ],
+      "steps": [
+        "构建 libloam_cbackend.so",
+        "257-127-1 固定模型校准一次",
+        "batch256 与 32 批 x8 两配置逐层整数累加逐元素核对",
+        "非零零点、逐列尺度、尾块与溢出原子性核对",
+        "独立单线程进程计时与峰值内存门槛对比"
+      ],
+      "success": "22 项核对全过、32 批中位耗时缩短至少三分之一、C 峰值内存不超过 Python 两倍",
+      "failure": "整数累加不一致、重标定误差超过 1e-9、越界返回部分输出或性能/内存门槛不达标",
+      "verification": "python3 -m examples.c_backend_bench verify 与 python3 -m unittest discover -s tests"
     }
   ],
   "complexity": {

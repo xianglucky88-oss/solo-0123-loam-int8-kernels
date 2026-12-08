@@ -1,8 +1,42 @@
 import json
+import os
 import sys
 from loam_int8_kernels import Matrix, Layer, QParams, audit, calibrate, conformance, matmul_int, quantize, run_int8
 from dataclasses import asdict
 from loam_int8_kernels import ReleasePolicy, ReplaySample, replay_release
+
+
+def parse_cli(argv):
+    """Parse ``case [--backend python|c|auto]``.
+
+    The backend defaults to ``LOAM_BACKEND`` or ``python`` so the original
+    offline workflows keep their exact behaviour without extra flags.
+    """
+    backend = os.environ.get('LOAM_BACKEND', 'python')
+    case = None
+    args = list(argv[1:])
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg.startswith('--backend='):
+            backend = arg.split('=', 1)[1]
+        elif arg == '--backend':
+            i += 1
+            if i >= len(args):
+                raise ValueError('--backend 需要一个参数：python、c 或 auto')
+            backend = args[i]
+        elif arg.startswith('--'):
+            raise ValueError(f'未知选项 {arg}')
+        elif case is None:
+            case = arg
+        else:
+            raise ValueError(f'多余的位置参数 {arg}')
+        i += 1
+    if case is None:
+        raise ValueError('缺少演示用例：infer、audit、conformance 或 release')
+    if backend not in ('python', 'c', 'auto'):
+        raise ValueError(f'未知后端 {backend!r}，可选 python、c、auto')
+    return case, backend
 
 
 def inputs():
@@ -31,7 +65,7 @@ def check_limits():
     return report
 
 
-def release_demo():
+def release_demo(backend='python'):
     layers = (Layer('features', Matrix(((1.0, 0.0), (0.0, 0.5))), (0.0, 0.0), 'relu'),
               Layer('trip_score', Matrix(((1.0,), (0.2,))), (0.0,)))
     calibration = Matrix(((0.0, 0.0), (0.4, 0.4), (1.0, 1.0), (0.6, 0.2)))
@@ -43,22 +77,24 @@ def release_demo():
               ReplaySample('pump-start-02', 'startup', (1.2, 0.25)))
     gate = ReleasePolicy(trip_at=0.5, float_guard=0.02, max_score_error=0.03,
                          max_clipped_share=0.1, minimum_cases=2)
-    return asdict(replay_release(layers, quantized, probes, {'steady': gate, 'startup': gate}, tile=2))
+    return asdict(replay_release(layers, quantized, probes, {'steady': gate, 'startup': gate},
+                                tile=2, backend=backend))
 
 
-def run(case):
+def run(case, backend='python'):
     if case == 'release':
-        return release_demo()
+        return release_demo(backend)
     if case == 'conformance':
         return check_limits()
     layers, calibration, probes = inputs()
     quantized = calibrate(layers, calibration)
     if case == 'infer':
-        return {key: grid.rows for key, grid in run_int8(quantized, probes, tile=2).items()}
+        return {key: grid.rows for key, grid in run_int8(quantized, probes, tile=2, backend=backend).items()}
     if case == 'audit':
-        return audit(layers, quantized, probes, tile=2)
+        return audit(layers, quantized, probes, tile=2, backend=backend)
     raise ValueError(f'未知演示 {case}')
 
 
 if __name__ == '__main__':
-    print(json.dumps(run(sys.argv[1]), ensure_ascii=False, indent=2))
+    case, backend = parse_cli(sys.argv)
+    print(json.dumps(run(case, backend), ensure_ascii=False, indent=2))

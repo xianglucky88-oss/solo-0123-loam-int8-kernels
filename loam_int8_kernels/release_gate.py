@@ -50,7 +50,7 @@ class ReleaseReport:
     regimes: dict[str, RegimeResult]
 
 
-def replay_release(layers, quantized, samples, policies, *, tile=None):
+def replay_release(layers, quantized, samples, policies, *, tile=None, backend='python'):
     """Use floating-point fallback near the INT8 trip threshold; gate by operating regime."""
     samples = tuple(samples)
     if not policies:
@@ -83,7 +83,7 @@ def replay_release(layers, quantized, samples, policies, *, tile=None):
             continue
         inputs = Matrix(tuple(sample.sensor_row for sample in entries))
         expected = run_float(layers, inputs)[output].rows
-        actual = run_int8(quantized, inputs, tile=tile)
+        actual = run_int8(quantized, inputs, tile=tile, backend=backend)
         current = inputs
         for layer in quantized:
             observed = saturation(current, layer.input_params)
