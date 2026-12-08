@@ -1,0 +1,233 @@
+{
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "matrix",
+      "path": "loam_int8_kernels/matrix.py",
+      "responsibility": "冻结矩形矩阵并检查数值与形状"
+    },
+    {
+      "id": "range_estimate",
+      "path": "loam_int8_kernels/range_estimate.py",
+      "responsibility": "估计矩阵和每输出列的观测极值"
+    },
+    {
+      "id": "qparams",
+      "path": "loam_int8_kernels/qparams.py",
+      "responsibility": "声明 INT8 范围、比例及零点契约"
+    },
+    {
+      "id": "rounding",
+      "path": "loam_int8_kernels/rounding.py",
+      "responsibility": "对量化格点执行最近整数及限幅"
+    },
+    {
+      "id": "affine",
+      "path": "loam_int8_kernels/affine.py",
+      "responsibility": "从激活范围推导可表达实数零的仿射参数"
+    },
+    {
+      "id": "symmetric",
+      "path": "loam_int8_kernels/symmetric.py",
+      "responsibility": "从各输出列的最大绝对值确定对称权重比例"
+    },
+    {
+      "id": "storage",
+      "path": "loam_int8_kernels/storage.py",
+      "responsibility": "绑定每个量化矩阵的整数值与逐列或全图参数"
+    },
+    {
+      "id": "quantize",
+      "path": "loam_int8_kernels/quantize.py",
+      "responsibility": "将浮点矩阵转换为共享或逐列仿射 INT8"
+    },
+    {
+      "id": "dequantize",
+      "path": "loam_int8_kernels/dequantize.py",
+      "responsibility": "重建量化矩阵的可解释浮点值"
+    },
+    {
+      "id": "shape_contract",
+      "path": "loam_int8_kernels/shape_contract.py",
+      "responsibility": "校验矩阵内积维度、偏置和量化方向"
+    },
+    {
+      "id": "packing",
+      "path": "loam_int8_kernels/packing.py",
+      "responsibility": "按列打包权重并保留可用于零点补偿的各列和"
+    },
+    {
+      "id": "offsets",
+      "path": "loam_int8_kernels/offsets.py",
+      "responsibility": "将整数原始点积转换成双零点中心化点积"
+    },
+    {
+      "id": "overflow",
+      "path": "loam_int8_kernels/overflow.py",
+      "responsibility": "用显式边界约束 INT32 累加值"
+    },
+    {
+      "id": "integer_dot",
+      "path": "loam_int8_kernels/integer_dot.py",
+      "responsibility": "计算普通整数点积供参考内核使用"
+    },
+    {
+      "id": "tiling",
+      "path": "loam_int8_kernels/tiling.py",
+      "responsibility": "将内积按块处理并支持尾块"
+    },
+    {
+      "id": "matmul_int",
+      "path": "loam_int8_kernels/matmul_int.py",
+      "responsibility": "运行带仿射偏移校正和边界检查的整数矩阵乘法"
+    },
+    {
+      "id": "rescale",
+      "path": "loam_int8_kernels/rescale.py",
+      "responsibility": "在 INT32 输出上应用激活与分列权重比例"
+    },
+    {
+      "id": "bias",
+      "path": "loam_int8_kernels/bias.py",
+      "responsibility": "给重标定结果添加输出列偏置"
+    },
+    {
+      "id": "activations",
+      "path": "loam_int8_kernels/activations.py",
+      "responsibility": "实现 CPU 推理中使用的逐元素非线性"
+    },
+    {
+      "id": "matmul_float",
+      "path": "loam_int8_kernels/matmul_float.py",
+      "responsibility": "计算拥有相同形状规则的浮点对照矩阵乘法"
+    },
+    {
+      "id": "layer_spec",
+      "path": "loam_int8_kernels/layer_spec.py",
+      "responsibility": "定义输入输出边界明确的 MLP 全连接层"
+    },
+    {
+      "id": "float_layer",
+      "path": "loam_int8_kernels/float_layer.py",
+      "responsibility": "串联高精度参考乘加、偏置和激活"
+    },
+    {
+      "id": "quant_layer",
+      "path": "loam_int8_kernels/quant_layer.py",
+      "responsibility": "按照校准参数执行单层 INT8 推断"
+    },
+    {
+      "id": "layout",
+      "path": "loam_int8_kernels/layout.py",
+      "responsibility": "校验模型层链的身份及输入输出轴"
+    },
+    {
+      "id": "calibrate",
+      "path": "loam_int8_kernels/calibrate.py",
+      "responsibility": "在参考路径上采集各层激活范围并量化权重"
+    },
+    {
+      "id": "execution",
+      "path": "loam_int8_kernels/execution.py",
+      "responsibility": "为浮点和整数图提供有名称的逐层输出"
+    },
+    {
+      "id": "error_summary",
+      "path": "loam_int8_kernels/error_summary.py",
+      "responsibility": "提供逐元素误差、RMSE 与绝对误差极值"
+    },
+    {
+      "id": "saturation",
+      "path": "loam_int8_kernels/saturation.py",
+      "responsibility": "统计量化上下边界与越出训练动态范围的输入"
+    },
+    {
+      "id": "audit",
+      "path": "loam_int8_kernels/audit.py",
+      "responsibility": "将逐层误差与实际进入该层的激活动态范围关联"
+    },
+    {
+      "id": "conformance",
+      "path": "loam_int8_kernels/conformance.py",
+      "responsibility": "将两种整数内核的累加矩阵逐位置复核"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "infer",
+      "name": "量化模型推理",
+      "entry": "python3 -m examples.demo infer",
+      "module_ids": [
+        "calibrate",
+        "layout",
+        "execution",
+        "quant_layer",
+        "matmul_int"
+      ],
+      "steps": [
+        "用代表输入校准",
+        "打包权重",
+        "低精度推断",
+        "逐层输出"
+      ],
+      "success": "输出两个有名称的网络层结果",
+      "failure": "相邻层维度不符或输入形状非法时引发 ValueError",
+      "verification": "输出两个有名称的网络层结果"
+    },
+    {
+      "id": "audit",
+      "name": "浮点与量化误差比对",
+      "entry": "python3 -m examples.demo audit",
+      "module_ids": [
+        "execution",
+        "float_layer",
+        "quant_layer",
+        "saturation",
+        "error_summary",
+        "audit"
+      ],
+      "steps": [
+        "浮点整图对照",
+        "低精度整图推断",
+        "逐层比较并计算越界"
+      ],
+      "success": "输出逐层最大误差、RMSE 和激活范围外计数",
+      "failure": "参考与量化拓扑不一致时引发 ValueError",
+      "verification": "输出逐层最大误差、RMSE 和激活范围外计数"
+    },
+    {
+      "id": "conformance",
+      "name": "零点与溢出边界",
+      "entry": "python3 -m examples.demo conformance",
+      "module_ids": [
+        "conformance",
+        "matmul_int",
+        "tiling",
+        "offsets",
+        "overflow",
+        "rescale"
+      ],
+      "steps": [
+        "准备非零零点矩阵",
+        "按两条路径累加",
+        "比较重建值",
+        "检查 INT32 边界"
+      ],
+      "success": "校验非零零点与小尾块的整数结果，并示范溢出拒绝",
+      "failure": "超出 INT32 的中心化结果引发 OverflowError",
+      "verification": "校验非零零点与小尾块的整数结果，并示范溢出拒绝"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "冻结矩形矩阵并检查数值与形状",
+      "估计矩阵和每输出列的观测极值",
+      "声明 INT8 范围、比例及零点契约",
+      "对量化格点执行最近整数及限幅",
+      "从激活范围推导可表达实数零的仿射参数",
+      "从各输出列的最大绝对值确定对称权重比例",
+      "绑定每个量化矩阵的整数值与逐列或全图参数",
+      "将浮点矩阵转换为共享或逐列仿射 INT8"
+    ]
+  }
+}

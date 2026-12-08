@@ -1,0 +1,23 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q loam_int8_kernels examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "infer",
+      "command": "python3 -m examples.demo infer"
+    },
+    {
+      "workflow_id": "audit",
+      "command": "python3 -m examples.demo audit"
+    },
+    {
+      "workflow_id": "conformance",
+      "command": "python3 -m examples.demo conformance"
+    }
+  ]
+}
