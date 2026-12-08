@@ -1,0 +1,32 @@
+{
+  "range_lower": 10,
+  "range_upper": 5,
+  "per_grid": [1],
+  "model": {
+    "layers": [
+      {
+        "kind": "linear",
+        "name": "score",
+        "weights": [[1]],
+        "weight_scale": [1],
+        "bias": [0],
+        "input_scale": 1,
+        "input_zero": 0,
+        "output_scale": 1,
+        "output_zero": 0,
+        "round_mode": "half_up",
+        "activation": "identity"
+      }
+    ]
+  },
+  "trajectories": [
+    {
+      "trajectory": 7,
+      "nominal": [0],
+      "logs": [
+        {"layer": "ghost", "column": 0, "lower": 1, "upper": 2},
+        {"layer": "score", "column": 9, "lower": 1, "upper": 0}
+      ]
+    }
+  ]
+}

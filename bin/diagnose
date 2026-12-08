@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""隔离模式入口：注入仓库路径后以 -I 语义运行诊断 CLI。
+
+用法（可配合 python3 -I 调用本脚本，路径由脚本自管）::
+
+    python3 -I bin/diagnose diagnose cases/xxx.json
+    python3 -I bin/diagnose replay cases/xxx.json --offset 7
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from loam_diag.cli import main  # noqa: E402
+
+if __name__ == '__main__':
+    sys.exit(main())

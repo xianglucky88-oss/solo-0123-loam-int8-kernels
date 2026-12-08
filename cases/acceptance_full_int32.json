@@ -1,0 +1,33 @@
+{
+  "range_lower": -2147483648,
+  "range_upper": 2147483647,
+  "per_grid": [1],
+  "model": {
+    "layers": [
+      {
+        "kind": "linear",
+        "name": "probe",
+        "weights": [[1]],
+        "weight_scale": [1],
+        "bias": [0],
+        "input_scale": 2,
+        "input_zero": 0,
+        "output_scale": 2,
+        "output_zero": 0,
+        "round_mode": "half_even",
+        "activation": "identity",
+        "qmin": -128,
+        "qmax": 127
+      }
+    ]
+  },
+  "trajectories": [
+    {
+      "trajectory": 1,
+      "nominal": [0],
+      "logs": [
+        {"layer": "probe", "column": 0, "lower": 100, "upper": 104}
+      ]
+    }
+  ]
+}
