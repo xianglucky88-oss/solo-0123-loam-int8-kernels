@@ -1,5 +1,33 @@
 {
   "project_shape": "library",
+  "language": "Python",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q loam_int8_kernels examples tests",
+  "workflow_checks": [
+    {
+      "workflow_id": "infer",
+      "command": "python3 -m examples.demo infer"
+    },
+    {
+      "workflow_id": "audit",
+      "command": "python3 -m examples.demo audit"
+    },
+    {
+      "workflow_id": "conformance",
+      "command": "python3 -m examples.demo conformance"
+    },
+    {
+      "workflow_id": "release",
+      "command": "python3 -m examples.demo release"
+    },
+    {
+      "workflow_id": "verify",
+      "command": "python3 -m examples.demo verify"
+    }
+  ],
   "modules": [
     {
       "id": "matrix",
@@ -155,6 +183,21 @@
       "id": "release_gate",
       "path": "loam_int8_kernels/release_gate.py",
       "responsibility": "逐工况回放 INT8 控制路径与临界浮点复判，定位发布阻挡轨迹"
+    },
+    {
+      "id": "regime_calibration",
+      "path": "loam_int8_kernels/regime_calibration.py",
+      "responsibility": "按调用者声明工况分别采集逐层范围，按每工况同等权重聚合共用激活配置并核对整组复制不变性"
+    },
+    {
+      "id": "distribution",
+      "path": "loam_int8_kernels/distribution.py",
+      "responsibility": "在至少两层、不同输出列尺度的确定性模型上定位分布差异首次出现的层与列"
+    },
+    {
+      "id": "pump_release",
+      "path": "loam_int8_kernels/pump_release.py",
+      "responsibility": "发布入口串联按工况校准、留验回放、复制不变性、分布定位与混批逐条一致性，点名阻挡工况及轨迹"
     }
   ],
   "workflows": [
@@ -228,6 +271,9 @@
       "entry": "python3 -m examples.demo release",
       "module_ids": [
         "release_gate",
+        "regime_calibration",
+        "distribution",
+        "pump_release",
         "execution",
         "quant_layer",
         "matmul_int",
@@ -235,13 +281,15 @@
         "calibrate"
       ],
       "steps": [
-        "复用浮点与量化图运行逐工况轨迹",
-        "检查逐层范围并计算阈值保护带下的停机分歧",
+        "按固定工况样本校准并整组复制稳态轨迹",
+        "复用浮点与量化图运行保留留验轨迹",
+        "检查逐层范围、评分误差与浮点复判比例并计算阈值保护带下的停机分歧",
+        "核对复制不变性、分布差异首次位置与混批/逐条一致性",
         "按必需工况汇总样本、误差与决策门槛"
       ],
       "success": "给出每种工况的量化与复判覆盖、漏停和误停轨迹以及发布判定",
-      "failure": "工况缺样本、激活越界或保护带外控制分歧时阻挡发布",
-      "verification": "覆盖稳态通过、启动段越界、缺工况以及有明确漏停轨迹的案例"
+      "failure": "工况缺样本、激活越界、复判比例超限或保护带外控制分歧时阻挡发布",
+      "verification": "覆盖稳态通过、启动段越界、缺工况、明确漏停轨迹、复制不变性与混批逐条一致的案例"
     }
   ],
   "complexity": {
@@ -254,6 +302,12 @@
       "从各输出列的最大绝对值确定对称权重比例",
       "绑定每个量化矩阵的整数值与逐列或全图参数",
       "将浮点矩阵转换为共享或逐列仿射 INT8",
+      "按调用者声明工况分别校准并以每工况同等权重聚合配置",
+      "整组复制稳态轨迹时临界分类与逐层重标定值不变（误差 <= 1e-6）",
+      "在不同输出列尺度的两层模型上定位分布差异首次出现的层列",
+      "逐工况核对激活越界比例、最大评分误差与允许浮点复判比例",
+      "发布入口按工况与轨迹点名阻挡，不跨工况补足样本",
+      "混批与逐条回放的分数、复判和最终停机决定一致",
       "逐工况回放 INT8 控制路径与临界浮点复判，定位发布阻挡轨迹"
     ]
   }

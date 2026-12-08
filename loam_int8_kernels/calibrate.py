@@ -17,3 +17,25 @@ def calibrate(layers, representative_inputs):
         quantized.append(QuantLayer(layer.name, weights, layer.bias, layer.activation, input_params))
         reference = run(layer, reference)
     return tuple(quantized)
+
+
+# 按工况校准入口在本模块的便捷再导出；实现见 regime_calibration.py。
+# 旧的单代表集 calibrate(...) 行为保持不变。
+from .regime_calibration import (  # noqa: E402
+    COMBINE_BALANCED,
+    COMBINE_COVER,
+    CONFIG_PER_REGIME,
+    CONFIG_SHARED,
+    DUPLICATION_TOLERANCE,
+    DuplicationInvariance,
+    RegimeCohort,
+    RegimeCalibration,
+    calibrate_by_regime,
+    calibrate_per_regime,
+    calibrate_regime,
+    calibrate_regimes,
+    check_duplication_invariance,
+    combine_ranges,
+    normalize_cohorts,
+    replicate_rows,
+)

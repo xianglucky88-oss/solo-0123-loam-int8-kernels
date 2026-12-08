@@ -32,6 +32,7 @@ def check_limits():
 
 
 def release_demo():
+    """旧版发布回放场景：单一全局校准 + 逐工况策略（保持向后兼容）。"""
     layers = (Layer('features', Matrix(((1.0, 0.0), (0.0, 0.5))), (0.0, 0.0), 'relu'),
               Layer('trip_score', Matrix(((1.0,), (0.2,))), (0.0,)))
     calibration = Matrix(((0.0, 0.0), (0.4, 0.4), (1.0, 1.0), (0.6, 0.2)))
@@ -46,9 +47,56 @@ def release_demo():
     return asdict(replay_release(layers, quantized, probes, {'steady': gate, 'startup': gate}, tile=2))
 
 
+def pump_release_demo():
+    """新版按工况校准 + 留验 + 复制不变性 + 分布定位 + 混批/逐条一致性报告。
+
+    顶层同时保留旧 ``release`` 输出的 ``approved`` / ``regimes`` 键，
+    新能力明细放在其余键中；失败工况与轨迹见 ``failure_scenarios`` 与
+    主报告的 ``blocked_regimes``。
+    """
+    from examples import pump_scenario
+    scenario = pump_scenario.build_report()
+    main = scenario['main_release']
+    gate = main['holdout_validation']['release']
+    return {
+        # 向后兼容的旧 release 顶层结构（主放行场景的逐工况门槛结果）。
+        'approved': main['approved'],
+        'regimes': gate['regimes'],
+        'blocked_regimes': gate['blocked_regimes'],
+        'blocking_codes': gate['blocking_codes'],
+        'blocking_traces': gate['blocking_traces'],
+        # 新验收能力。
+        'schema': scenario['schema'],
+        'fixed_data': scenario['fixed_data'],
+        'calibration': main['calibration'],
+        'config_mode': main['config_mode'],
+        'holdout_validation': main['holdout_validation'],
+        'batch_row_consistency': main['batch_row_consistency'],
+        'duplication_invariance': main['duplication_invariance'],
+        'distribution_first_divergence': main['distribution_first_divergence'],
+        'distribution_plant_check': scenario['distribution_plant_check'],
+        'failure_scenarios': scenario['failure_scenarios'],
+        'requirement_checks': scenario['requirement_checks'],
+        'all_requirement_checks_passed': all(check['passed'] for check in scenario['requirement_checks']),
+        # 改造前的旧校准 + 旧回放场景原样保留，便于输出级向后兼容核对。
+        'legacy_baseline': release_demo(),
+    }
+
+
+def verify_demo():
+    """运行任务要求的全部确定性核对，返回 JSON 友好的检查清单。"""
+    from examples import pump_scenario
+    checks = pump_scenario.run_requirement_checks()
+    return {'all_passed': all(check['passed'] for check in checks), 'checks': checks}
+
+
 def run(case):
     if case == 'release':
+        return pump_release_demo()
+    if case == 'legacy-release':
         return release_demo()
+    if case == 'verify':
+        return verify_demo()
     if case == 'conformance':
         return check_limits()
     layers, calibration, probes = inputs()
@@ -61,4 +109,9 @@ def run(case):
 
 
 if __name__ == '__main__':
-    print(json.dumps(run(sys.argv[1]), ensure_ascii=False, indent=2))
+    case = sys.argv[1] if len(sys.argv) > 1 else 'release'
+    if case == 'verify':
+        result = verify_demo()
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if result['all_passed'] else 1)
+    print(json.dumps(run(case), ensure_ascii=False, indent=2))
